@@ -491,7 +491,20 @@ $('join').onclick = () => join(false);
 $('spectate').onclick = () => join(true);
 $('go').onclick = beginRound;
 $('leave').onclick = () => goHome();
-$('lshare').onclick = $('room').onclick = share;
+$('lshare').onclick = share;
+/* tapping the room code copies just the code */
+async function copyCode() {
+  if (!code) return;
+  try { await navigator.clipboard.writeText(code); toast('Room code copied: ' + code); }
+  catch (e) { toast('Room code: ' + code); }
+}
+$('lcode').onclick = $('room').onclick = copyCode;
+/* pasting a whole invite link into the code box keeps only the code */
+$('code').addEventListener('paste', e => {
+  const text = e.clipboardData.getData('text'), m = text.match(/[?&]room=([a-z0-9]{6})/i);
+  e.preventDefault();
+  $('code').value = (m ? m[1] : text.trim().slice(0, 6)).toUpperCase();
+});
 $('back').onclick = () => overlay('ask', true);
 $('quit').onclick = () => goHome();
 $('gear').onclick = () => { $('mute').textContent = 'Sound: ' + (muted ? 'Off' : 'On'); specControls($('scontrols')); overlay('sets', true); };
