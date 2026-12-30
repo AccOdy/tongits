@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f2a3d">
+<meta name="description" content="Tongits, the Filipino card game. Play bots or create a room for your friends.">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Tongits</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<main id="title" class="over">
+  <h1>♠ Tongits <span>♥</span></h1>
+  <p id="invite" class="note" hidden></p>
+  <div class="top">
+    <input id="nm" placeholder="Your name" maxlength="12" autocomplete="nickname" aria-label="Your name">
+    <span id="net" aria-live="polite">Connecting to online play…</span>
+  </div>
+  <div class="rooms">
+    <section class="room maroon">
+      <h2>Offline</h2>
+      <div class="art"><img src="cards/0-0.webp" alt=""><img src="cards/1-0.webp" alt=""><img src="cards/2-0.webp" alt=""></div>
+      <label>Players<select id="n"><option value="2">2 players</option><option value="3" selected>3 players</option><option value="4">4 players</option><option value="5">5 players</option></select></label>
+      <button id="off" class="act gold">Play vs bots</button>
+    </section>
+    <section class="room navy">
+      <h2>Create room</h2>
+      <div class="art"><img src="cards/0-10.webp" alt=""><img src="cards/0-11.webp" alt=""><img src="cards/0-12.webp" alt=""></div>
+      <div class="pair">
+        <label>Players<select id="rn"><option value="2">2</option><option value="3" selected>3</option><option value="4">4</option><option value="5">5</option></select></label>
+        <label>Spectators<select id="rs"><option value="0">Off</option><option value="1">Up to 1</option><option value="2">Up to 2</option><option value="3">Up to 3</option><option value="5">Up to 5</option><option value="10" selected>Up to 10</option></select></label>
+      </div>
+      <button id="host" class="act gold" disabled>Create room with friends</button>
+    </section>
+    <section class="room green">
+      <h2>Join friends</h2>
+      <div class="art"><img src="cards/1-12.webp" alt=""><img src="cards/3-11.webp" alt=""><img src="cards/2-10.webp" alt=""></div>
+      <input id="code" placeholder="Room code" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Room code">
+      <button id="join" class="act gold" disabled>Join as player</button>
+      <button id="spectate" class="act" disabled>Join as spectator</button>
+    </section>
+  </div>
+  <button id="rules" class="link">How to play</button>
+</main>
+
+<div id="table" hidden>
+  <nav>
+    <button id="back" class="ic" aria-label="Leave game">‹</button>
+    <button id="gear" class="ic" aria-label="Settings">⚙</button>
+    <button id="helpbtn" class="ic" aria-label="How to play">?</button>
+    <span class="grow"></span>
+    <button id="chatbtn" class="ic" aria-label="Chat" data-n="">💬</button>
+    <button id="room" class="chip" aria-label="Share room invite">Offline</button>
+  </nav>
+  <div id="seats"></div>
+  <div id="center">
+    <p id="msg" aria-live="polite"></p>
+    <div class="piles">
+      <button id="deck" class="back" aria-label="Draw from deck"></button>
+      <button id="pile" data-k="none" aria-label="Discard pile"></button>
+    </div>
+    <p id="tip"></p>
+  </div>
+  <div id="mine" data-empty=""></div>
+  <div id="who"></div>
+  <div id="hand"></div>
+  <div id="actions"></div>
+</div>
+
+<div id="fightbar" class="off" role="alertdialog">
+  <b>⚔ FIGHT <span id="count"></span></b>
+  <span id="fighttext"></span>
+  <div id="fightbtns"><button id="challenge" class="act green">Challenge</button><button id="fold" class="act red">Fold</button></div>
+</div>
+
+<div id="lobby" class="over off">
+  <h2>Waiting room</h2>
+  <div id="lcode"></div>
+  <div class="row"><button id="lshare" class="act">Share invite link</button><button id="lchat" class="act">Chat</button></div>
+  <div id="lcount"></div>
+  <ul id="lplayers"></ul>
+  <div id="lspec"></div>
+  <div id="lcontrols" class="row"></div>
+  <div id="lwait"></div>
+  <button id="go" class="act green">Start</button>
+  <button id="leave" class="act">Leave</button>
+</div>
+
+<div id="stats" class="over off">
+  <h2 id="stitle"></h2>
+  <div class="scroll"><table id="stable"></table></div>
+  <div class="row"><button id="sx" class="act">Close</button><button id="snext" class="act green">Next round</button></div>
+</div>
+
+<div id="chat" class="over off">
+  <h2>Chat</h2>
+  <div id="log"></div>
+  <form id="chatform"><input id="ct" placeholder="Message" maxlength="120" autocomplete="off" aria-label="Message"><button class="act gold" type="submit">Send</button></form>
+  <button class="act" data-close="chat">Close</button>
+</div>
+
+<div id="sets" class="over off">
+  <h2>Settings</h2>
+  <button id="mute" class="act">Sound: On</button>
+  <button id="full-screen" class="act">Full screen</button>
+  <div id="scontrols" class="row"></div>
+  <button class="act gold" data-close="sets">Close</button>
+</div>
+
+<div id="help" class="over off">
+  <h2>How to play</h2>
+  <div class="text">
+    <p><b>Goal:</b> empty your hand (Tongits), or hold the fewest points.</p>
+    <p><b>Melds (bahay):</b> 3 or more of the same rank, or 3 or more in a row of one suit. Ace is low.</p>
+    <p><b>Your turn:</b> draw from the deck or take the discard (only if it makes a meld), then drop melds or sapaw, then dump one card.</p>
+    <p><b>Fight:</b> call it before drawing if you have a meld and nobody added to it since your last turn.</p>
+    <p><b>Points:</b> A = 1, 2 to 9 = face value, 10 J Q K = 10. 4 and 5 players use two decks.</p>
+    <p><b>Controls:</b> tap cards to select them. Drag a card to move it, drag onto another group to add it, onto a meld to sapaw, or onto the discard pile to dump.</p>
+    <p class="keys"><b>Keys:</b> D draw, T take, M drop, X dump, F fight, G group, A auto meld, S sort, N next round, Esc clear.</p>
+  </div>
+  <button class="act gold" data-close="help">Got it</button>
+</div>
+
+<div id="ask" class="over off">
+  <h2>Leave the table?</h2>
+  <button class="act gold" data-close="ask">Stay in game</button>
+  <button id="quit" class="act red">Go to home screen</button>
+</div>
+
+<div id="full" class="over off">
+  <h2>Can’t join as player</h2>
+  <p id="fulltext"></p>
+  <button id="fspec" class="act gold">Spectate</button>
+  <button class="act" data-close="full">Back to main menu</button>
+</div>
+
+<div id="bubbles" aria-live="polite"></div>
+<div id="toasts" aria-live="assertive"></div>
+
+<script src="js/mqtt.min.js"></script>
+<script src="js/game.js"></script>
+<script src="js/net.js"></script>
+<script src="js/ui.js"></script>
+</body>
+</html>
