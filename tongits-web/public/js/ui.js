@@ -154,7 +154,7 @@ function btn(label, action, on, cls = '', key = '') {
 function renderActions({ watching, my, drawPhase, playPhase, reveal }) {
   let a = '';
   if (watching) {
-    if (G.P.length < maxP) a += btn('Join next round', 'sit', true, 'blue');
+    if (G.P.length < maxP) a += btn(sitting === code ? 'Joining next round' : 'Join next round', 'sit', sitting !== code, 'blue');
   } else {
     if (G.over) {
       if (isHost && !reveal) a += btn('Next round', 'next', true, 'green wide', 'N');
@@ -220,7 +220,11 @@ function how() {
 function renderStats(reveal) {
   const res = G.res;
   if (!G.over || !res || reveal || closedStats === res.id) { shownStats = ''; return overlay('stats', false); }
-  const key = res.id + isHost;
+  const canSit = watch && G.P.length < maxP;
+  $('ssit').hidden = !canSit;
+  $('ssit').disabled = sitting === code;
+  $('ssit').textContent = sitting === code ? 'Joining next round' : 'Join next round';
+  const key = res.id + isHost + watch;
   overlay('stats', true);
   if (shownStats === key) return;
   shownStats = key;
@@ -501,6 +505,7 @@ $('challenge').onclick = () => respond(true);
 $('fold').onclick = () => respond(false);
 $('sx').onclick = () => { closedStats = G.res?.id; overlay('stats', false); };
 $('snext').onclick = () => start();
+$('ssit').onclick = () => sit();
 
 addEventListener('keydown', e => {
   if (e.target.matches('input,select,textarea') || e.ctrlKey || e.metaKey || e.altKey || idle || lobby) return;
