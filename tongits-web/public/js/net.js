@@ -14,6 +14,7 @@ const LOST = PREFIX + 'lost/';
 const clients = [];
 let rev = 0, ref = null, last = '', queue = Promise.resolve(), stopRoom = null;
 let specs = [], chat = [], stops = [], sroom = '';
+let sitting = ''; /* room code a spectator has asked to join */
 
 const online = () => clients.filter(c => c.connected).length;
 function netStatus() {
@@ -121,6 +122,7 @@ function load(v) {
   lobby = null;
   const { P, stock, pile, turn, phase, over, msg, lastW = -1, fight = null, res = null } = o;
   Object.assign(G, { P, stock, pile, turn, phase, over, msg, lastW, fight, res });
+  if (watch && sitting === code && P.some(p => p.id === uid)) { watch = false; sitting = ''; }
   me = Math.max(0, P.findIndex(p => p.id === uid));
   social();
   if (fight && mine && mine.t === fight.t && fight.ans[me] == null && P[me].id === uid) { fight.ans[me] = mine.v; commit(); }
@@ -176,7 +178,7 @@ function sendChat(text) {
 /* ---------- create, join, leave ---------- */
 function host(players, spectators) {
   if (!$('nm').value.trim()) return toast('Type your name first.');
-  goHome(); idle = false;
+  goHome(); idle = false; sitting = '';
   code = [...crypto.getRandomValues(new Uint8Array(6))].map(v => CODE_CHARS[v % CODE_CHARS.length]).join('');
   ref = doc('rooms/' + code); isHost = true; rev = 0; maxP = players;
   spec = { on: spectators > 0, max: spectators || MAXSPEC };
@@ -205,7 +207,7 @@ async function join(asWatcher) {
   if (!asWatcher && !inside && !o.lobby) return fullBox(c, 'The game already started.', can);
   if (asWatcher && !sp.on) return toast('The room creator turned spectators off.');
   if (asWatcher && !can) return toast('Spectator seats are full.');
-  goHome(); idle = false;
+  goHome(); idle = false; sitting = '';
   watch = asWatcher; code = c; ref = r; isHost = !asWatcher && list[0].id === uid; rev = 0; maxP = m; spec = sp;
   if (asWatcher) await side('s').set({ l: [...watchers, { id: uid, name: myName() }] });
   if (code !== c) return;
@@ -217,10 +219,17 @@ function beginRound() {
   start();
 }
 async function sit() {
-  const d = side('j'), x = await d.get(), l = x.exists ? x.data().l : [];
-  if (!l.some(p => p.id === uid)) l.push({ id: uid, name: myName() });
-  await d.set({ l });
-  watch = false; say('You join at the next round.');
+  const room = code;
+  if (sitting === room) return;
+  sitting = room; say('Saving your seat…'); show(); /* react at once: reading the list can take seconds */
+  try {
+    const d = side('j'), x = await d.get(), l = x.exists ? x.data().l : [];
+    if (code !== room) return;
+    if (!l.some(p => p.id === uid)) l.push({ id: uid, name: myName() });
+    await d.set({ l });
+    say('You join at the next round.');
+  } catch (e) { sitting = ''; saveFail(); }
+  show();
 }
 function setSpectators(on, n) {
   spec = { on, max: Math.max(1, Math.min(MAXSPEC, n)) };
