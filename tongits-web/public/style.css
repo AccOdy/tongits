@@ -217,3 +217,5 @@ tr>th:first-child{text-align:left;color:#cdb98a}
 #scards .burn{opacity:1;color:#ffb020;font-weight:700}
 #stats details{flex:none}
 #stats summary{cursor:pointer;padding:6px}
+#smine,#stheirs{display:none}
+#stats #sword{color:var(--tone)}
