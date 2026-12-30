@@ -227,8 +227,26 @@ function renderStats(reveal) {
   const rows = [['Points left', r => +r.pts], ['Houses', r => +r.houses], ['Aces', r => +r.aces], ['Four of a kind', r => +r.quad],
     ['Burned (sunog)', r => r.burn ? 'Yes' : '-'], ['Fight', r => r.by ? 'Called' : r.ans === true ? 'Challenged' : r.ans === false ? 'Folded' : '-'],
     ['Rounds won', r => +r.wins]];
+  const win = !watch && res.w === me, lose = !watch && !win;
+  $('stats').classList.toggle('lose', lose);
+  $('sword').textContent = win ? 'Victory' : lose ? 'Defeat' : 'Round over';
+  /* rounds won: yours against the best opponent */
+  $('smine').textContent = watch ? '' : G.P[me].w;
+  $('stheirs').textContent = watch ? '' : Math.max(...G.P.filter((p, i) => i !== me).map(p => p.w));
   $('stitle').textContent = `${G.P[res.w].name} wins: `;
   $('stitle').insertAdjacentHTML('beforeend', how());
+  const order = G.P.map((p, i) => i).filter(i => i !== res.w);
+  order.splice(Math.floor(G.P.length / 2), 0, res.w); /* winner in the middle */
+  $('scards').innerHTML = order.map(i => {
+    const p = G.P[i], r = res.rows[i];
+    const hand = p.h.map(c => `<img src="cards/${c.s}-${c.r}.webp" alt="">`).join('');
+    return `<article class="${i === res.w ? 'mvp' : ''}">${i === res.w ? '<em>MVP</em>' : ''}
+      <div class="left">${hand}</div>
+      <h3>${clean(p.name)}</h3>
+      <span>Points left</span><strong>${+r.pts}</strong>
+      <span>Houses / Aces / Rounds won</span><b>${+r.houses} / ${+r.aces} / ${+r.wins}</b>
+      ${r.burn ? '<span class="burn">Sunog</span>' : ''}</article>`;
+  }).join('');
   $('stable').innerHTML = `<tr><th></th>${G.P.map((p, i) => `<th class="${i === res.w ? 'winner' : ''}">${i === res.w ? '🏆 ' : ''}${clean(p.name)}</th>`).join('')}</tr>`
     + rows.map(([t, f]) => `<tr><th>${t}</th>${res.rows.map((r, i) => `<td class="${i === res.w ? 'winner' : ''}">${f(r)}</td>`).join('')}</tr>`).join('');
   $('snext').hidden = !isHost || watch;
