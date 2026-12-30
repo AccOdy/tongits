@@ -197,3 +197,23 @@ tr>th:first-child{text-align:left;color:#cdb98a}
 .bubble.above::after,.bubble.below::after{content:"";position:absolute;left:var(--tail);translate:-50% 0;border:7px solid transparent}
 .bubble.above::after{top:100%;border-top-color:#fff}
 .bubble.below::after{bottom:100%;border-bottom-color:#fff}
+
+/* ---------- victory / defeat ---------- */
+#stats{--tone:#5ff2c2;background:radial-gradient(circle at 50% 25%,#14705f,#06231f 75%)}
+#stats.lose{--tone:#ff5263;background:radial-gradient(circle at 50% 25%,#6e2233,#180b16 75%)}
+#sscore{display:flex;align-items:flex-start;justify-content:center;gap:3vw;font-family:Impact,"Arial Narrow Bold",sans-serif}
+#sword{font:400 clamp(56px,15vw,190px)/1 Impact,"Arial Narrow Bold",sans-serif;text-transform:uppercase;color:var(--tone)}
+#sscore b{font-size:clamp(32px,6vw,76px);font-weight:400;min-width:1ch}
+#smine{color:#5ff2c2}#stheirs{color:#ff5263}
+#scards{display:flex;flex-wrap:wrap;justify-content:center;align-items:stretch;gap:10px;width:100%;padding-top:14px}
+#scards article{position:relative;flex:0 1 210px;min-width:140px;display:flex;flex-direction:column;align-items:center;gap:3px;padding:18px 8px 12px;background:#07121ccc;border-top:2px solid #fff9}
+#scards .mvp{background:linear-gradient(#07121ccc,color-mix(in srgb,var(--tone) 40%,#07121c))}
+#scards em{position:absolute;top:-14px;padding:2px 24px;background:#eeeae2;color:#12202c;font:400 20px Impact,sans-serif}
+#scards .left{display:flex;justify-content:center;align-items:flex-end;height:66px;width:100%;padding-left:18px}
+#scards .left img{width:44px;min-width:0;margin-left:-18px;border-radius:4px;box-shadow:-2px 0 5px #0008}
+#scards h3{font-size:18px;overflow-wrap:anywhere}
+#scards span{font-size:12px;opacity:.75}
+#scards strong{font-size:30px;font-weight:500}
+#scards .burn{opacity:1;color:#ffb020;font-weight:700}
+#stats details{flex:none}
+#stats summary{cursor:pointer;padding:6px}
