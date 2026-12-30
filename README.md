@@ -1,5 +1,5 @@
 <h1 align="center">♠ Tongits ♥</h1>
-<p align="center"><img src="public/cards/0-0.webp" width="70" alt="A♠"> <img src="public/cards/1-12.webp" width="70" alt="K♥"> <img src="public/cards/2-11.webp" width="70" alt="Q♦"> <img src="public/cards/3-10.webp" width="70" alt="J♣"> <img src="public/cards/0-9.webp" width="70" alt="10♠"></p>
+<p align="center"><img src="tongits-web/public/cards/0-0.webp" width="70" alt="A♠"> <img src="tongits-web/public/cards/1-12.webp" width="70" alt="K♥"> <img src="tongits-web/public/cards/2-11.webp" width="70" alt="Q♦"> <img src="tongits-web/public/cards/3-10.webp" width="70" alt="J♣"> <img src="tongits-web/public/cards/0-9.webp" width="70" alt="10♠"></p>
 A Filipino card game for 2 to 5 players. Play against bots or with friends.
 Goal
 Get rid of all your cards (Tongits!), or end with the fewest points.
@@ -15,10 +15,10 @@ The player who goes first gets 13 cards, everyone else gets 12. With 4 or 5 play
 Melds (bahay)
 A meld is 3 or more cards that belong together.
 Meld	Example
-✅ Set: same rank	<img src="public/cards/0-7.webp" width="60" alt="8♠"> <img src="public/cards/1-7.webp" width="60" alt="8♥"> <img src="public/cards/2-7.webp" width="60" alt="8♦">
-✅ Run: same suit, in order	<img src="public/cards/1-3.webp" width="60" alt="4♥"> <img src="public/cards/1-4.webp" width="60" alt="5♥"> <img src="public/cards/1-5.webp" width="60" alt="6♥">
-❌ Mixed suits is not a run	<img src="public/cards/0-3.webp" width="60" alt="4♠"> <img src="public/cards/1-4.webp" width="60" alt="5♥"> <img src="public/cards/2-5.webp" width="60" alt="6♦">
-❌ Ace is only low	<img src="public/cards/3-11.webp" width="60" alt="Q♣"> <img src="public/cards/3-12.webp" width="60" alt="K♣"> <img src="public/cards/3-0.webp" width="60" alt="A♣">
+✅ Set: same rank	<img src="tongits-web/public/cards/0-7.webp" width="60" alt="8♠"> <img src="tongits-web/public/cards/1-7.webp" width="60" alt="8♥"> <img src="tongits-web/public/cards/2-7.webp" width="60" alt="8♦">
+✅ Run: same suit, in order	<img src="tongits-web/public/cards/1-3.webp" width="60" alt="4♥"> <img src="tongits-web/public/cards/1-4.webp" width="60" alt="5♥"> <img src="tongits-web/public/cards/1-5.webp" width="60" alt="6♥">
+❌ Mixed suits is not a run	<img src="tongits-web/public/cards/0-3.webp" width="60" alt="4♠"> <img src="tongits-web/public/cards/1-4.webp" width="60" alt="5♥"> <img src="tongits-web/public/cards/2-5.webp" width="60" alt="6♦">
+❌ Ace is only low	<img src="tongits-web/public/cards/3-11.webp" width="60" alt="Q♣"> <img src="tongits-web/public/cards/3-12.webp" width="60" alt="K♣"> <img src="tongits-web/public/cards/3-0.webp" width="60" alt="A♣">
 Your turn
 ```mermaid
 flowchart LR
@@ -29,10 +29,10 @@ The first player skips the draw on the first turn.
 Sapaw
 Add your card to any meld on the table, yours or someone else's.
 Meld on the table	Your card	Result
-<img src="public/cards/2-4.webp" width="45" alt="5♦"> <img src="public/cards/2-5.webp" width="45" alt="6♦"> <img src="public/cards/2-6.webp" width="45" alt="7♦">	<img src="public/cards/2-7.webp" width="45" alt="8♦">	<img src="public/cards/2-4.webp" width="45" alt="5♦"> <img src="public/cards/2-5.webp" width="45" alt="6♦"> <img src="public/cards/2-6.webp" width="45" alt="7♦"> <img src="public/cards/2-7.webp" width="45" alt="8♦">
+<img src="tongits-web/public/cards/2-4.webp" width="45" alt="5♦"> <img src="tongits-web/public/cards/2-5.webp" width="45" alt="6♦"> <img src="tongits-web/public/cards/2-6.webp" width="45" alt="7♦">	<img src="tongits-web/public/cards/2-7.webp" width="45" alt="8♦">	<img src="tongits-web/public/cards/2-4.webp" width="45" alt="5♦"> <img src="tongits-web/public/cards/2-5.webp" width="45" alt="6♦"> <img src="tongits-web/public/cards/2-6.webp" width="45" alt="7♦"> <img src="tongits-web/public/cards/2-7.webp" width="45" alt="8♦">
 Points
 Only cards that are not part of a meld count. Lower is better.
-<img src="public/cards/0-0.webp" width="50" alt="A♠">	<img src="public/cards/1-4.webp" width="50" alt="5♥">	<img src="public/cards/2-8.webp" width="50" alt="9♦">	<img src="public/cards/3-9.webp" width="50" alt="10♣">	<img src="public/cards/0-10.webp" width="50" alt="J♠">	<img src="public/cards/1-11.webp" width="50" alt="Q♥">	<img src="public/cards/2-12.webp" width="50" alt="K♦">
+<img src="tongits-web/public/cards/0-0.webp" width="50" alt="A♠">	<img src="tongits-web/public/cards/1-4.webp" width="50" alt="5♥">	<img src="tongits-web/public/cards/2-8.webp" width="50" alt="9♦">	<img src="tongits-web/public/cards/3-9.webp" width="50" alt="10♣">	<img src="tongits-web/public/cards/0-10.webp" width="50" alt="J♠">	<img src="tongits-web/public/cards/1-11.webp" width="50" alt="Q♥">	<img src="tongits-web/public/cards/2-12.webp" width="50" alt="K♦">
 1	5	9	10	10	10	10
 How a round ends
 Way	What happens
@@ -76,5 +76,5 @@ Put it online (Vercel)
     npm i -g vercel
     vercel --prod
 
-Run these inside this folder. To test on your computer first:
+Run these inside the `tongits-web` folder. If you import from GitHub instead, set Root Directory to `tongits-web`. To test on your computer first:
     python3 -m http.server 8000 -d public
