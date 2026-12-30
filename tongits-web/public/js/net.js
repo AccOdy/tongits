@@ -9,6 +9,8 @@ const BROKERS = window.TONGITS_BROKERS || [
 const MAXSPEC = 10;
 const CODE_CHARS = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 const subs = {};
+/* the server publishes this for us if our connection drops, even when the tab can't say goodbye */
+const LOST = PREFIX + 'lost/';
 const clients = [];
 let rev = 0, ref = null, last = '', queue = Promise.resolve(), stopRoom = null;
 let specs = [], chat = [], stops = [], sroom = '';
@@ -28,13 +30,15 @@ function receive(topic, x, d) {
 function connect() {
   BROKERS.forEach(url => {
     let c;
-    try { c = mqtt.connect(url, { timerVariant: 'native', connectTimeout: 10000, reconnectPeriod: 3000 }); }
+    try { c = mqtt.connect(url, { timerVariant: 'native', connectTimeout: 10000, reconnectPeriod: 3000, keepalive: 30,
+      will: { topic: LOST + uid, payload: '1', qos: 1, retain: false } }); }
     catch (e) { return; }
     clients.push(c);
     c.on('error', () => {});
     c.on('connect', netStatus);
     c.on('close', () => setTimeout(netStatus, 3000));
     c.on('message', (t, b) => {
+      if (t.startsWith(LOST)) { const h = beats[t.slice(LOST.length)]; if (h && !h.lost) h.lost = Date.now(); return; }
       const x = subs[t];
       if (!x) return;
       let d;
@@ -216,9 +220,16 @@ function beat(bye) { if (code) side('p-' + uid).set({ t: Date.now(), bye: !!bye 
 function track(id) {
   if (beats[id]) return;
   const h = beats[id] = { at: Date.now(), bye: false };
-  h.off = side('p-' + id).onSnapshot(x => { if (x.exists) { h.at = Date.now(); h.bye = x.data().bye; } });
+  h.off = side('p-' + id).onSnapshot(x => { if (x.exists) { h.at = Date.now(); h.bye = x.data().bye; h.lost = 0; } });
+  clients.forEach(c => c.subscribe(LOST + id, { qos: 1 }));
 }
-const gone = id => { const h = beats[id]; if (!h) return false; return Date.now() - h.at > (h.bye ? 4000 : 60000); };
+/* gone: said goodbye (4s), connection dropped and no heartbeat since (10s), or silent for a minute */
+const gone = id => {
+  const h = beats[id];
+  if (!h) return false;
+  const now = Date.now();
+  return now - h.at > (h.bye ? 4000 : 60000) || (h.lost > 0 && now - h.lost > 10000);
+};
 const forget = id => { beats[id].off(); delete beats[id]; };
 setInterval(() => {
   const now = Date.now(), slept = now - tickAt > 8000;
@@ -228,7 +239,7 @@ setInterval(() => {
   beat();
   const list = lobby || G.P;
   list.forEach(p => { if (!p.bot && p.id !== uid) track(p.id); });
-  if (slept || !online()) { for (const k in beats) beats[k].at = now; return; }
+  if (slept || !online()) { for (const k in beats) { beats[k].at = now; beats[k].lost = 0; } return; }
   if (watch || !list.some(p => p.id === uid)) return;
   const out = list.filter(p => !p.bot && p.id !== uid && gone(p.id));
   if (!out.length) return;
