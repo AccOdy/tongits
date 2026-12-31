@@ -81,7 +81,7 @@ const side = k => doc('rooms/' + code + '-' + k);
 const saveFail = () => toast('Could not save. Check your connection.');
 
 function send(o) {
-  const r = ref, v = last = JSON.stringify({ ...o, max: maxP, spec, rev: ++rev });
+  const r = ref, v = last = JSON.stringify({ ...o, max: maxP, spec, rules: RULES, rev: ++rev });
   queue = queue.then(() => r.set({ v })).catch(saveFail);
 }
 function commit() {
@@ -105,6 +105,7 @@ function load(v) {
   if (o.closed) return goHome('The room was closed.');
   if (o.max) maxP = o.max;
   if (o.spec) spec = o.spec;
+  if (o.rules) { if (o.rules.felt !== RULES.felt || !last) setFelt(o.rules.felt); RULES = o.rules; }
   if (watch && !spec.on) return goHome('The room creator turned spectators off.');
   const list = o.lobby || o.P;
   if (!watch && o.lobby && !list.some(p => p.id === uid)) {
