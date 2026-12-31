@@ -141,6 +141,7 @@ function render() {
   renderActions({ watching, my, drawPhase, playPhase, reveal });
   renderFight();
   layoutHand();
+  layFelt();
   renderStats(reveal);
 
   if (G.over && G.res && heard !== G.res.id) { heard = G.res.id; sfx(G.res.tg ? 't' : 'e'); }
@@ -154,7 +155,7 @@ function btn(label, action, on, cls = '', key = '') {
 function renderActions({ watching, my, drawPhase, playPhase, reveal }) {
   let a = '';
   if (watching) {
-    if (G.P.length < maxP) a += btn(sitting === code ? 'Joining next round' : 'Join next round', 'sit', sitting !== code, 'blue');
+    if (G.P.length < maxP) a += btn('Join next round', 'sit', true, 'blue');
   } else {
     if (G.over) {
       if (isHost && !reveal) a += btn('Next round', 'next', true, 'green wide', 'N');
@@ -219,41 +220,59 @@ function how() {
 }
 function renderStats(reveal) {
   const res = G.res;
-  if (!G.over || !res || reveal || closedStats === res.id) { shownStats = ''; return overlay('stats', false); }
-  const canSit = watch && G.P.length < maxP;
-  $('ssit').hidden = !canSit;
-  $('ssit').disabled = sitting === code;
-  $('ssit').textContent = sitting === code ? 'Joining next round' : 'Join next round';
-  const key = res.id + isHost + watch;
+  if (!G.over || !res || reveal || closedStats === res.id) { shownStats = ''; overlay('details', false); return overlay('stats', false); }
+  const key = res.id + watch;
   overlay('stats', true);
   if (shownStats === key) return;
   shownStats = key;
-  const rows = [['Points left', r => +r.pts], ['Houses', r => +r.houses], ['Aces', r => +r.aces], ['Four of a kind', r => +r.quad],
+  const P = G.P, w = res.w, seated = !watch && P[me].id === uid, won = seated && me === w;
+  const lost = seated && !won;
+  $('stats').classList.toggle('lose', lost);
+  $('details').classList.toggle('lose', lost);
+  $('stitle').textContent = won ? 'VICTORY' : lost ? 'DEFEAT' : P[w].name + ' WINS';
+  $('swhy').textContent = how();
+  /* winner sits in the middle */
+  const seats = P.map((p, i) => i).filter(i => i !== w);
+  seats.splice(Math.floor(P.length / 2), 0, w);
+  $('splayers').innerHTML = seats.map((i, n) => {
+    const p = P[i], r = res.rows[i], cards = (p.h.length ? p.h : p.m.flat()).slice(0, 5), mid = (cards.length - 1) / 2;
+    return `<div class="p ${i === w ? 'best' : ''}" style="animation-delay:${.15 + n * .08}s">
+      <div class="pfan">${cards.map((c, j) => `<img src="${src(c)}" alt="" style="rotate:${(j - mid) * 13}deg">`).join('')}</div>
+      <div class="pbox">${i === w ? '<div class="badge">WINNER</div>' : ''}
+        <p class="pname ${seated && i === me ? 'you' : ''}">${clean(p.name)}</p><hr>
+        <div><p class="lab">POINTS</p><p class="val">${+r.pts}</p></div>
+        <div><p class="lab">MELDS / WINS</p><p class="val">${+r.houses} / ${+r.wins}</p></div></div></div>`;
+  }).join('');
+  const rows = [['Points left', r => +r.pts], ['Melds (bahay)', r => +r.houses], ['Aces', r => +r.aces], ['Four of a kind', r => +r.quad],
     ['Burned (sunog)', r => r.burn ? 'Yes' : '-'], ['Fight', r => r.by ? 'Called' : r.ans === true ? 'Challenged' : r.ans === false ? 'Folded' : '-'],
     ['Rounds won', r => +r.wins]];
-  const win = !watch && res.w === me, lose = !watch && !win;
-  $('stats').classList.toggle('lose', lose);
-  $('sword').textContent = win ? 'Victory' : lose ? 'Defeat' : 'Round over';
-  /* rounds won: yours against the best opponent */
-  $('smine').textContent = watch ? '' : G.P[me].w;
-  $('stheirs').textContent = watch ? '' : Math.max(...G.P.filter((p, i) => i !== me).map(p => p.w));
-  $('stitle').textContent = `${G.P[res.w].name} wins: `;
-  $('stitle').insertAdjacentHTML('beforeend', how());
-  const order = G.P.map((p, i) => i).filter(i => i !== res.w);
-  order.splice(Math.floor(G.P.length / 2), 0, res.w); /* winner in the middle */
-  $('scards').innerHTML = order.map(i => {
-    const p = G.P[i], r = res.rows[i];
-    const hand = p.h.map(c => `<img src="cards/${c.s}-${c.r}.webp" alt="">`).join('');
-    return `<article class="${i === res.w ? 'mvp' : ''}">${i === res.w ? '<em>MVP</em>' : ''}
-      <div class="left">${hand}</div>
-      <h3>${clean(p.name)}</h3>
-      <span>Points left</span><strong>${+r.pts}</strong>
-      <span>Houses / Aces / Rounds won</span><b>${+r.houses} / ${+r.aces} / ${+r.wins}</b>
-      ${r.burn ? '<span class="burn">Sunog</span>' : ''}</article>`;
-  }).join('');
-  $('stable').innerHTML = `<tr><th></th>${G.P.map((p, i) => `<th class="${i === res.w ? 'winner' : ''}">${i === res.w ? '🏆 ' : ''}${clean(p.name)}</th>`).join('')}</tr>`
-    + rows.map(([t, f]) => `<tr><th>${t}</th>${res.rows.map((r, i) => `<td class="${i === res.w ? 'winner' : ''}">${f(r)}</td>`).join('')}</tr>`).join('');
-  $('snext').hidden = !isHost || watch;
+  const cls = i => i === w ? ' class="winner"' : '';
+  $('dhow').textContent = P[w].name + ': ' + how();
+  $('stable').innerHTML = `<tr><th></th>${P.map((p, i) => `<th${cls(i)}>${i === w ? '🏆 ' : ''}${clean(p.name)}</th>`).join('')}</tr>`
+    + rows.map(([t, f]) => `<tr><th>${t}</th>${res.rows.map((r, i) => `<td${cls(i)}>${f(r)}</td>`).join('')}</tr>`).join('');
+}
+
+/* ---------- the table behind the game ---------- */
+const FELTS = ['green', 'blue', 'red'];
+let felt = FELTS.includes(store('local', 'felt')) ? store('local', 'felt') : 'green';
+function setFelt(name) {
+  felt = name; store('local', 'felt', name);
+  $('table').dataset.felt = name;
+  $('feltpick').textContent = 'Table: ' + name[0].toUpperCase() + name.slice(1);
+}
+function layFelt() {
+  const table = $('table');
+  if (table.hidden) return;
+  const wide = matchMedia('(min-width:1000px) and (min-height:521px)').matches;
+  const side = matchMedia('(max-height:520px) and (orientation:landscape)').matches;
+  const r = id => $(id).getBoundingClientRect();
+  const T = table.getBoundingClientRect(), seats = r('seats'), mine = r('mine'), center = r('center');
+  const top = side ? center.top - 2 : seats.top + Math.min(seats.height * .55, 60);
+  const left = side ? center.left - 4 : wide ? T.width * .025 : 3;
+  const width = side ? center.width + 8 : T.width - left * 2;
+  const bottom = side ? r('who').bottom + 7 : mine.bottom + (wide ? 16 : 9);
+  Object.assign($('felt').style, { left: left + 'px', top: top - T.top + 'px', width: width + 'px', height: bottom - top + 'px' });
+  $('felt').style.setProperty('--mark', center.top + center.height / 2 - top + 'px');
 }
 
 /* ---------- waiting room, chat, dialogs ---------- */
@@ -303,7 +322,8 @@ function chatPing(m) {
 function placeBubble(b) {
   const name = b.dataset.from;
   let at = null;
-  if (lobby) at = [...$('lplayers').children][lobby.findIndex(p => p.name === name)];
+  if (!$('stats').classList.contains('off')) at = null;
+  else if (lobby) at = [...$('lplayers').children][lobby.findIndex(p => p.name === name)];
   else {
     const j = G.P.findIndex(p => p.name === name);
     if (j >= 0) at = j === me && !watch ? $('who') : document.querySelector(`.seat[data-p="${j}"] header`);
@@ -340,7 +360,7 @@ function goHome(text) {
   Object.assign(G, { P: [], stock: [], pile: [], over: false, res: null, fight: null, msg: '', bonus: '' });
   seen.clear(); hush(); drag = null; $('bubbles').replaceChildren(); unread = 0; $('chatbtn').dataset.n = '';
   document.querySelectorAll('.fly').forEach(e => e.remove());
-  ['lobby', 'fightbar', 'stats', 'ask', 'full', 'sets', 'chat', 'help'].forEach(i => overlay(i, false));
+  ['lobby', 'fightbar', 'stats', 'details', 'ask', 'full', 'sets', 'chat', 'help'].forEach(i => overlay(i, false));
   $('table').hidden = true; overlay('title', true);
   if (online()) netStatus();
   if (text) toast(text);
@@ -491,20 +511,7 @@ $('join').onclick = () => join(false);
 $('spectate').onclick = () => join(true);
 $('go').onclick = beginRound;
 $('leave').onclick = () => goHome();
-$('lshare').onclick = share;
-/* tapping the room code copies just the code */
-async function copyCode() {
-  if (!code) return;
-  try { await navigator.clipboard.writeText(code); toast('Room code copied: ' + code); }
-  catch (e) { toast('Room code: ' + code); }
-}
-$('lcode').onclick = $('room').onclick = copyCode;
-/* pasting a whole invite link into the code box keeps only the code */
-$('code').addEventListener('paste', e => {
-  const text = e.clipboardData.getData('text'), m = text.match(/[?&]room=([a-z0-9]{6})/i);
-  e.preventDefault();
-  $('code').value = (m ? m[1] : text.trim().slice(0, 6)).toUpperCase();
-});
+$('lshare').onclick = $('room').onclick = share;
 $('back').onclick = () => overlay('ask', true);
 $('quit').onclick = () => goHome();
 $('gear').onclick = () => { $('mute').textContent = 'Sound: ' + (muted ? 'Off' : 'On'); specControls($('scontrols')); overlay('sets', true); };
@@ -517,8 +524,10 @@ $('chatform').onsubmit = e => { e.preventDefault(); sendChat($('ct').value.trim(
 $('challenge').onclick = () => respond(true);
 $('fold').onclick = () => respond(false);
 $('sx').onclick = () => { closedStats = G.res?.id; overlay('stats', false); };
-$('snext').onclick = () => start();
-$('ssit').onclick = () => sit();
+$('smore').onclick = () => overlay('details', true);
+$('dclose').onclick = () => overlay('details', false);
+$('feltpick').onclick = () => setFelt(FELTS[(FELTS.indexOf(felt) + 1) % FELTS.length]);
+setFelt(felt);
 
 addEventListener('keydown', e => {
   if (e.target.matches('input,select,textarea') || e.ctrlKey || e.metaKey || e.altKey || idle || lobby) return;
@@ -527,7 +536,7 @@ addEventListener('keydown', e => {
   if (a && (a !== 'next' || (G.over && Date.now() >= revealAt + REVEAL))) ACTIONS[a]();
 });
 
-addEventListener('resize', () => { if (!idle && !lobby && !dealing) layoutHand(); });
+addEventListener('resize', () => { if (!idle && !lobby && !dealing) { layoutHand(); layFelt(); } });
 addEventListener('pagehide', () => beat(true));
 /* keep the phone screen awake during a game */
 let lock = null;
