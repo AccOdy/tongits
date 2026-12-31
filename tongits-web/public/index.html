@@ -51,6 +51,7 @@
 </main>
 
 <div id="table" hidden>
+  <div id="felt"></div>
   <nav>
     <button id="back" class="ic" aria-label="Leave game">‹</button>
     <button id="gear" class="ic" aria-label="Settings">⚙</button>
@@ -94,11 +95,19 @@
 </div>
 
 <div id="stats" class="over off">
-  <div id="sscore"><b id="smine"></b><h2 id="sword"></h2><b id="stheirs"></b></div>
-  <p id="stitle"></p>
-  <div id="scards"></div>
-  <details class="scroll"><summary>Round details</summary><table id="stable"></table></details>
-  <div class="row"><button id="sx" class="act">Close</button><button id="ssit" class="act blue" hidden>Join next round</button><button id="snext" class="act green">Next round</button></div>
+  <h1 id="stitle"></h1>
+  <p id="swhy"></p>
+  <div id="splayers"></div>
+  <div class="btns"><button id="smore" class="big alt">MORE DETAILS</button><button id="sx" class="big">CONTINUE</button></div>
+</div>
+
+<div id="details" class="over off" role="dialog" aria-modal="true" aria-label="Match details">
+  <div class="sheet">
+    <h2>MATCH DETAILS</h2>
+    <p id="dhow"></p>
+    <div class="scroll"><table id="stable"></table></div>
+    <button id="dclose" class="big">CLOSE</button>
+  </div>
 </div>
 
 <div id="chat" class="over off">
@@ -112,6 +121,7 @@
   <h2>Settings</h2>
   <button id="mute" class="act">Sound: On</button>
   <button id="full-screen" class="act">Full screen</button>
+  <button id="feltpick" class="act">Table: Green</button>
   <div id="scontrols" class="row"></div>
   <button class="act gold" data-close="sets">Close</button>
 </div>
