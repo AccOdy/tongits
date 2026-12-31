@@ -2,7 +2,7 @@
 'use strict';
 const R = ['A','2','3','4','5','6','7','8','9','10','J','Q','K'];
 const S = ['♠','♥','♦','♣'];
-const FIGHT_LIMIT = 10000;
+let RULES = { joker: false, fight: true, limit: 10000, felt: 'green' };
 const $ = id => document.getElementById(id);
 const store = (kind, key, value) => {
   try {
@@ -25,28 +25,31 @@ let sel = [], groups = [], order = [], byRank = false;
 
 const clean = t => String(t).replace(/[<>&"']/g, '');
 const myName = () => clean($('nm').value).trim() || 'Player';
-const pts = c => Math.min(c.r + 1, 10);
-const cardName = c => R[c.r] + S[c.s];
+const pts = c => c.j ? 0 : Math.min(c.r + 1, 10);
+const cardName = c => c.j ? 'Joker' : R[c.r] + S[c.s];
 
 function isMeld(a) {
   if (a.length < 3) return false;
-  if (a.every(c => c.r === a[0].r)) return true;
-  const r = a.map(c => c.r).sort((x, y) => x - y);
-  return a.every(c => c.s === a[0].s) && r.every((v, i) => !i || v === r[i - 1] + 1);
+  const n = a.filter(c => !c.j);
+  if (n.length < 2) return false;
+  if (n.every(c => c.r === n[0].r)) return true;
+  const r = n.map(c => c.r);
+  return a.length <= 13 && n.every(c => c.s === n[0].s) && new Set(r).size === r.length && Math.max(...r) - Math.min(...r) < a.length;
 }
 function melds(h) {
-  const out = [];
+  const out = [], wild = h.filter(c => c.j), add = m => { if (m.length > 2 && m.filter(c => !c.j).length > 1) out.push(m); };
   for (let r = 0; r < 13; r++) {
-    const g = h.filter(c => c.r === r);
-    if (g.length > 2) { out.push(g); if (g.length > 3) g.forEach(x => out.push(g.filter(c => c !== x))); }
+    const g = h.filter(c => !c.j && c.r === r);
+    for (let w = 0; w <= wild.length; w++) add([...g, ...wild.slice(0, w)]);
+    if (g.length > 3) g.forEach(x => out.push(g.filter(c => c !== x)));
   }
   for (let s = 0; s < 4; s++) for (let a = 0; a < 11; a++) {
-    const run = [];
+    const run = [], w = [...wild];
     for (let r = a; r < 13; r++) {
-      const c = h.find(c => c.s === s && c.r === r);
+      const c = h.find(c => !c.j && c.s === s && c.r === r) || w.shift();
       if (!c) break;
       run.push(c);
-      if (run.length > 2) out.push([...run]);
+      add([...run]);
     }
   }
   return out;
@@ -73,6 +76,9 @@ function start() {
   if (!isHost) { G.msg = 'Only the room creator can deal.'; return show(); }
   G.fight = null; G.res = null; order = []; groups = []; sel = [];
   if (code && G.P.length) {
+    const out = G.P.filter(p => p.id !== uid && wantsWatch(p.id));
+    if (out.length && G.P.length - out.length + pend.length > 1) { G.P = G.P.filter(p => !out.includes(p)); G.lastW = -1; G.over = false; }
+    pend = pend.filter(p => !wantsWatch(p.id));
     for (const q of pend) if (G.P.length < maxP && !G.P.some(p => p.id === q.id))
       G.P.push({ ...q, h: [], m: [], bot: false, w: 0, x: 0 });
     pend = [];
@@ -90,6 +96,7 @@ function start() {
   const stock = [];
   for (let d = 0; d < decks; d++) for (let s = 0; s < 4; s++) for (let r = 0; r < 13; r++)
     stock.push({ r, s, id: rid().slice(0, 6) });
+  if (RULES.joker) for (let k = 0; k < decks * 2; k++) stock.push({ r: -1, s: k % 2, j: 1, id: rid().slice(0, 6) });
   for (let i = stock.length - 1; i; i--) {
     const j = Math.random() * (i + 1) | 0;
     [stock[i], stock[j]] = [stock[j], stock[i]];
@@ -130,7 +137,7 @@ function sapaw(i, o, k, a) {
   if (!G.P[i].h.length) end(i, 'by Tongits');
   return true;
 }
-const canCall = i => G.P[i].m.length > 0 && !G.P[i].hit;
+const canCall = i => RULES.fight && G.P[i].m.length > 0 && !G.P[i].hit;
 function toss(i, c) {
   const P = G.P;
   drop(P[i], [c]); G.pile.push(c); P[i].hit = false;
@@ -161,7 +168,7 @@ function bot(i) {
   }
   if (!G.over) {
     const cost = c => dead(p.h.filter(x => x !== c));
-    toss(i, p.h.reduce((a, b) => cost(b) < cost(a) ? b : a));
+    toss(i, p.h.reduce((a, b) => a.j || (!b.j && cost(b) < cost(a)) ? b : a));
   }
   commit();
 }
@@ -190,7 +197,7 @@ function referee() {
     if (doneFight !== t) { doneFight = t; setTimeout(() => { if (G.fight && G.fight.t === t) { resolveFight(); commit(); } }, 1500); }
   } else if (timedFight !== t) {
     timedFight = t;
-    setTimeout(() => { if (G.fight && G.fight.t === t) { waiting().forEach(j => G.fight.ans[j] = false); commit(); } }, FIGHT_LIMIT);
+    setTimeout(() => { if (G.fight && G.fight.t === t) { waiting().forEach(j => G.fight.ans[j] = false); commit(); } }, RULES.limit);
   }
 }
 
