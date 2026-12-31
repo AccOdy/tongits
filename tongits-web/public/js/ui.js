@@ -47,10 +47,11 @@ function toast(t) {
   $('toasts').replaceChildren(d);
   setTimeout(() => d.remove(), 4000);
 }
-const src = c => `cards/${+c.s}-${+c.r}.webp`;
+const JOKER = 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="300" height="436"><rect width="300" height="436" rx="24" fill="#fff"/><text x="150" y="240" font-size="190" text-anchor="middle">🃏</text><text x="150" y="360" font-size="56" text-anchor="middle" fill="#7c3aed">JOKER</text></svg>');
+const src = c => c.j ? JOKER : `cards/${+c.s}-${+c.r}.webp`;
 const img = c => `<img src="${src(c)}" alt="${cardName(c)}" draggable="false">`;
 /* small cards use big text so they stay readable on phones */
-const mini = c => `<span class="mini ${c.s === 1 || c.s === 2 ? 'red' : ''}" data-k="${clean(c.id)}"><b>${R[c.r]}</b><i>${S[c.s]}</i></span>`;
+const mini = c => `<span class="mini ${c.s === 1 || c.s === 2 ? 'red' : ''}" data-k="${clean(c.id)}"><b>${c.j ? '★' : R[c.r]}</b><i>${c.j ? 'JK' : S[c.s]}</i></span>`;
 const overlay = (id, on) => $(id).classList.toggle('off', !on);
 
 /* ---------- main draw ---------- */
@@ -135,7 +136,7 @@ function render() {
   if (watching) hand.innerHTML = '';
   else hand.innerHTML = handOrder().map(o => {
     const c = meP.h.find(c => c.id === o.id);
-    return `<button class="card ${o.g >= 0 ? 'grp g' + o.g % 2 : ''} ${o.first ? 'first' : ''} ${sel.includes(c.id) ? 'sel' : ''} ${h.ids.has(c.id) ? 'can' : ''}" data-k="${clean(c.id)}" aria-pressed="${sel.includes(c.id)}">${img(c)}<span class="ix ${c.s === 1 || c.s === 2 ? 'red' : ''}" aria-hidden="true">${R[c.r]}<i>${S[c.s]}</i></span></button>`;
+    return `<button class="card ${o.g >= 0 ? 'grp g' + o.g % 2 : ''} ${o.first ? 'first' : ''} ${sel.includes(c.id) ? 'sel' : ''} ${h.ids.has(c.id) ? 'can' : ''}" data-k="${clean(c.id)}" aria-pressed="${sel.includes(c.id)}">${img(c)}<span class="ix ${c.s === 1 || c.s === 2 ? 'red' : ''}" aria-hidden="true">${c.j ? '★' : R[c.r]}<i>${c.j ? '' : S[c.s]}</i></span></button>`;
   }).join('');
 
   renderActions({ watching, my, drawPhase, playPhase, reveal });
@@ -189,7 +190,7 @@ function renderFight() {
 function countdown() {
   if (!G.fight || G.over) return;
   const wait = G.P.some((p, j) => j !== G.fight.by && p.m.length && G.fight.ans[j] == null);
-  $('count').textContent = wait ? Math.max(0, Math.ceil((fightAt + FIGHT_LIMIT - Date.now()) / 1000)) : '';
+  $('count').textContent = wait ? Math.max(0, Math.ceil((fightAt + RULES.limit - Date.now()) / 1000)) : '';
 }
 setInterval(countdown, 200);
 
@@ -253,7 +254,7 @@ function renderStats(reveal) {
 }
 
 /* ---------- the table behind the game ---------- */
-const FELTS = ['green', 'blue', 'red'];
+const FELTS = ['green', 'blue', 'red', 'purple', 'black'];
 let felt = FELTS.includes(store('local', 'felt')) ? store('local', 'felt') : 'green';
 function setFelt(name) {
   felt = name; store('local', 'felt', name);
